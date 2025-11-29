@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Pro Football Hub</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+    body{
+        font-family: Arial;
+        background: #0b1220;
+        color: white;
+        margin:0;
+    }
+    .page{ display:none; padding:20px; }
+    .active{ display:block; }
+
+    input,select,button{
+        padding:10px;
+        width:100%;
+        margin:8px 0;
+        border-radius:8px;
+        border:none;
+    }
+    button{
+        background:#1e90ff;
+        color:white;
+        font-weight:bold;
+    }
+
+    .card{
+        background:#1c2331;
+        padding:15px;
+        border-radius:10px;
+        margin-bottom:15px;
+    }
+
+    /* TURF FORMATION */
+    #pitch{
+        width:100%;
+        height:420px;
+        background:#0a7f20;
+        border-radius:20px;
+        position:relative;
+        overflow:hidden;
+        margin-top:15px;
+    }
+    .player-dot{
+        width:75px;
+        height:75px;
+        border-radius:50%;
+        background:#ffffff33;
+        border:2px solid white;
+        position:absolute;
+        text-align:center;
+        padding-top:12px;
+        color:white;
+        font-size:13px;
+    }
+
+    .nav{
+        display:flex;
+        justify-content:space-around;
+        background:#111827;
+        padding:12px;
+        position:fixed;
+        bottom:0; left:0; right:0;
+    }
+    .nav button{
+        width:30%;
+        padding:10px;
+        border-radius:10px;
+    }
+
+    img.profile{
+        width:80px;height:80px;border-radius:50%;object-fit:cover;
+    }
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="login" class="page active">
+    <h2>Sign In</h2>
+    <input id="email" placeholder="Email">
+    <input id="pass" placeholder="Password" type="password">
+    <button onclick="login()">Login</button>
+    <button onclick="show('signup')">Create Account</button>
+</div>
+
+<!-- SIGNUP PAGE -->
+<div id="signup" class="page">
+    <h2>Create Account</h2>
+    <input id="newemail" placeholder="Email">
+    <input id="newpass" placeholder="Password" type="password">
+    <button onclick="signup()">Sign Up</button>
+    <button onclick="show('login')">Back</button>
+</div>
+
+<!-- HOME PAGE -->
+<div id="home" class="page">
+    <h2>Home</h2>
+    <button onclick="show('leagues')">Leagues</button>
+    <button onclick="show('teams')">Teams</button>
+    <button onclick="show('players')">Players</button>
+    <button onclick="show('match')">Match Events</button>
+    <button onclick="show('formation')">Squad Formation</button>
+    <button onclick="show('leaderboard')">Leaderboard</button>
+    <button onclick="show('reels')">Reels/Feed</button>
+    <button onclick="show('group')">Group Chats</button>
+</div>
+
+<!-- LEAGUES -->
+<div id="leagues" class="page">
+    <h2>Leagues</h2>
+    <input id="leagueName" placeholder="New League">
+    <button onclick="addLeague()">Add League</button>
+    <div id="leagueList"></div>
+    <button onclick="show('home')">Back</button>
+</div>
+
+<!-- TEAMS -->
+<div id="teams" class="page">
+    <h2>Teams</h2>
+    <input id="teamName" placeholder="New Team Name">
+    <button onclick="addTeam()">Add Team</button>
+    <div id="teamList"></div>
+    <button onclick="show('home')">Back</button>
+</div>
+
+<!-- PLAYERS -->
+<div id="players" class="page">
+    <h2>Players</h2>
+    <input id="playerName" placeholder="Player Name">
+    <input type="file" id="playerPic">
+    <button onclick="addPlayer()">Add Player</button>
+    <div id="playerList"></div>
+    <button onclick="show('home')">Back</button>
+</div>
+
+<!-- MATCH EVENTS -->
+<div id="match" class="page">
+    <h2>Match Events</h2>
+    <select id="eventPlayer"></select>
+    <select id="eventType">
+        <option>Goal</option>
+        <option>Yellow Card</option>
+        <option>Red Card</option>
+        <option>Offside</option>
+    </select>
+    <input id="eventMinute" placeholder="Minute">
+    <button onclick="addEvent()">Add Event</button>
+    <h3>Events</h3>
+    <div id="eventList"></div>
+    <button onclick="show('home')">Back</button>
+</div>
+
+<!-- SQUAD FORMATION -->
+<div id="formation" class="page">
+    <h2>Squad Formation</h2>
+    <select id="formationSelect" onchange="drawFormation()">
+        <option value="442">4-4-2</option>
+        <option value="433">4-3-3</option>
+        <option value="4231">4-2-3-1</option>
+        <option value="352">3-5-2</option>
+    </select>
+
+    <div id="pitch"></div>
+    <button onclick="show('home')">Back</button>
+</div>
+
+<!-- LEADERBOARD -->
+<div id="leaderboard" class="page">
+    <h2>Leaderboard</h2>
+    <div id="points"></div>
+    <button onclick="show('home')">Back</button>
+</div>
+
+<!-- REELS -->
+<div id="reels" class="page">
+    <h2>Reels / Feed</h2>
+    <input id="postText" placeholder="Write something...">
+    <button onclick="postFeed()">Post</button>
+    <div id="feedList"></div>
+    <button onclick="show('home')">Back</button>
+</div>
+
+<!-- GROUP CHATS -->
+<div id="group" class="page">
+    <h2>Group Chat</h2>
+    <div id="chatBox" class="card" style="height:200px;overflow:auto;"></div>
+    <input id="chatMsg" placeholder="Type message...">
+    <button onclick="sendMsg()">Send</button>
+    <button onclick="show('home')">Back</button>
+</div>
+
+<script>
+let leagues=[], teams=[], players=[], events=[], feed=[], chat=[];
+
+function show(p){
+    document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+    document.getElementById(p).classList.add('active');
+    refresh();
+}
+
+function login(){ show('home'); }
+function signup(){ show('login'); }
+
+function addLeague(){
+    leagues.push(document.getElementById("leagueName").value);
+    refresh();
+}
+function addTeam(){
+    teams.push({name:teamName.value, points:0});
+    refresh();
+}
+function addPlayer(){
+    let file = playerPic.files[0];
+    let url = file ? URL.createObjectURL(file) : "";
+    players.push({name:playerName.value, pic:url, goals:0, yellow:0, red:0, off:0});
+    refresh();
+}
+
+function addEvent(){
+    let name = eventPlayer.value;
+    let type = eventType.value;
+    let min  = eventMinute.value;
+    events.push({player:name, type:type, minute:min});
+
+    let p = players.find(x=>x.name===name);
+    if(type==="Goal") p.goals++;
+    if(type==="Yellow Card") p.yellow++;
+    if(type==="Red Card") p.red++;
+    if(type==="Offside") p.off++;
+
+    refresh();
+}
+
+function postFeed(){
+    feed.push(postText.value);
+    refresh();
+}
+function sendMsg(){
+    chat.push(chatMsg.value);
+    refresh();
+}
+
+function refresh(){
+    leagueList.innerHTML = leagues.map(x=>`<div class='card'>${x}</div>`).join("");
+    teamList.innerHTML = teams.map(x=>`<div class='card'>${x.name} — ${x.points} pts</div>`).join("");
+    playerList.innerHTML = players.map(x=>`
+        <div class='card'>
+            <img class='profile' src='${x.pic}'>
+            ${x.name}<br>
+            Goals: ${x.goals} | YC: ${x.yellow} | RC: ${x.red} | Off: ${x.off}
+        </div>`).join("");
+    eventPlayer.innerHTML = players.map(x=>`<option>${x.name}</option>`).join("");
+    eventList.innerHTML = events.map(e=>`<div class='card'>
+        ${e.player} — ${e.type} (${e.minute}')
+    </div>`).join("");
+    points.innerHTML = teamList.innerHTML;
+    feedList.innerHTML  = feed.map(x=>`<div class='card'>${x}</div>`).join("");
+    chatBox.innerHTML   = chat.map(x=>`<div>${x}</div>`).join("");
+}
+
+function drawFormation(){
+    let f = formationSelect.value;
+    let pitch = document.getElementById("pitch");
+    pitch.innerHTML = "";
+
+    let layouts={
+        "442":[ [50],[20,80],[10,50,90],[25,75] ],
+        "433":[ [50],[25,75],[10,50,90],[33,66,90] ],
+        "4231":[ [50],[25,75],[20,50,80],[50],[33,66] ],
+        "352":[ [50],[20,50,80],[20,80],[50] ]
+    };
+
+    let rows = layouts[f];
+    let yStep = 100 / rows.length;
+
+    rows.forEach((row,i)=>{
+        row.forEach(x=>{
+            let d = document.createElement("div");
+            d.className = "player-dot";
+            d.style.left = x+"%";
+            d.style.top  = (i*yStep+5)+"%";
+            d.innerHTML = "Player";
+            pitch.appendChild(d);
+        });
+    });
+}
+drawFormation();
+</script>
+
+</body>
+</html>
